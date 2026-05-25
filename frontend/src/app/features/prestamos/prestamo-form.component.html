@@ -1,0 +1,62 @@
+<section class="form-page">
+  <header class="form-header">
+    <a routerLink="/prestamos" class="back-link">← Volver al listado</a>
+    <h1 class="page-title">Registrar préstamo</h1>
+    <p class="page-subtitle">Selecciona libro, miembro y días de préstamo</p>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="state-message">Cargando opciones…</p>
+  } @else {
+    <form class="crud-form" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div class="form-grid">
+        <div class="field field--full">
+          <label class="field__label" for="libroId">Libro <span class="required">*</span></label>
+          <select id="libroId" class="field__select" formControlName="libroId">
+            <option value="">— Seleccionar libro —</option>
+            @for (l of librosDisponibles(); track l.id) {
+              <option [value]="l.id">
+                {{ l.titulo }} ({{ l.cantidadDisponible }} disponibles)
+              </option>
+            }
+          </select>
+        </div>
+        <div class="field field--full">
+          <label class="field__label" for="miembroId">Miembro <span class="required">*</span></label>
+          <select id="miembroId" class="field__select" formControlName="miembroId">
+            <option value="">— Seleccionar miembro —</option>
+            @for (m of miembrosActivos(); track m.id) {
+              <option [value]="m.id">{{ m.nombre }} ({{ m.email }})</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="diasPrestamo">Días de préstamo</label>
+          <input
+            id="diasPrestamo"
+            type="number"
+            class="field__input"
+            formControlName="diasPrestamo"
+            min="1"
+            max="90"
+          />
+        </div>
+      </div>
+      <footer class="form-actions">
+        <button type="button" class="btn btn--ghost" (click)="cancelar()">Cancelar</button>
+        <button
+          type="submit"
+          class="btn btn--primary"
+          data-testid="btn-guardar-prestamo"
+          [disabled]="guardando() || form.invalid"
+        >
+          {{ guardando() ? 'Guardando…' : 'Registrar préstamo' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

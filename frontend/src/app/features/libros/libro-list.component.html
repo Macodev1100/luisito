@@ -1,0 +1,103 @@
+<section class="libros-page">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">Catálogo de libros</h1>
+      <p class="page-subtitle">Administra el inventario de la biblioteca</p>
+    </div>
+    <a routerLink="/libros/nuevo" class="btn btn--primary" data-testid="btn-registrar-nuevo">Registrar nuevo</a>
+  </header>
+
+  <div class="toolbar">
+    <label class="search" for="busqueda-libros">
+      <span class="search__icon" aria-hidden="true">⌕</span>
+      <input
+        id="busqueda-libros"
+        type="search"
+        class="search__input"
+        placeholder="Buscar por título o ISBN…"
+        [value]="busqueda()"
+        (input)="onBusqueda($event)"
+        autocomplete="off"
+      />
+    </label>
+    <button type="button" class="btn btn--ghost" (click)="cargarLibros()" [disabled]="cargando()">
+      Actualizar
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="state-message">Cargando libros…</p>
+  } @else if (librosFiltrados().length === 0) {
+    <p class="state-message">
+      @if (busqueda()) {
+        No hay resultados para «{{ busqueda() }}».
+      } @else {
+        No hay libros registrados. Crea el primero con «Registrar nuevo».
+      }
+    </p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>ISBN</th>
+            <th>Stock</th>
+            <th>Estado</th>
+            <th class="col-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (libro of librosFiltrados(); track libro.id) {
+            <tr [class.row--inactive]="!libro.activo">
+              <td class="cell-title">{{ libro.titulo }}</td>
+              <td>{{ libro.autor }}</td>
+              <td>
+                @if (libro.isbn) {
+                  <code class="isbn">{{ libro.isbn }}</code>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+              <td>
+                <span class="stock">
+                  {{ libro.cantidadDisponible }} / {{ libro.cantidadTotal }}
+                </span>
+              </td>
+              <td>
+                <span [class]="claseEstado(libro)">{{ estadoEtiqueta(libro) }}</span>
+              </td>
+              <td class="col-actions">
+                <div class="row-actions">
+                  <a
+                    [routerLink]="['/libros', libro.id, 'editar']"
+                    class="btn btn--sm btn--secondary"
+                  >
+                    Editar
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn--sm btn--danger"
+                    [disabled]="!libro.activo || eliminandoId() === libro.id"
+                    (click)="eliminarLibro(libro)"
+                  >
+                    {{ eliminandoId() === libro.id ? 'Eliminando…' : 'Eliminar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="table-footer">
+      Mostrando {{ librosFiltrados().length }} de {{ libros().length }} libros
+    </p>
+  }
+</section>

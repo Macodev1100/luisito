@@ -1,0 +1,97 @@
+<section class="crud-page">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">Miembros</h1>
+      <p class="page-subtitle">Gestión de usuarios de la biblioteca</p>
+    </div>
+    <a
+      routerLink="/miembros/nuevo"
+      class="btn btn--primary"
+      data-testid="btn-registrar-miembro"
+    >
+      Registrar miembro
+    </a>
+  </header>
+
+  <div class="toolbar">
+    <label class="search" for="busqueda-miembros">
+      <span class="search__icon" aria-hidden="true">⌕</span>
+      <input
+        id="busqueda-miembros"
+        type="search"
+        class="search__input"
+        placeholder="Buscar por nombre o email…"
+        [value]="busqueda()"
+        (input)="onBusqueda($event)"
+      />
+    </label>
+    <button type="button" class="btn btn--ghost" (click)="cargarMiembros()" [disabled]="cargando()">
+      Actualizar
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="state-message">Cargando miembros…</p>
+  } @else if (miembrosFiltrados().length === 0) {
+    <p class="state-message">No hay miembros que mostrar.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+            <th class="col-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of miembrosFiltrados(); track m.id) {
+            <tr [class.row--inactive]="!m.activo" [attr.data-miembro-nombre]="m.nombre">
+              <td class="cell-primary">{{ m.nombre }}</td>
+              <td>{{ m.email }}</td>
+              <td>{{ m.telefono ?? '—' }}</td>
+              <td><span [class]="claseEstado(m)">{{ estadoEtiqueta(m) }}</span></td>
+              <td class="col-actions">
+                <div class="row-actions">
+                  <a
+                    [routerLink]="['/miembros', m.id, 'editar']"
+                    class="btn btn--sm btn--secondary"
+                  >
+                    Editar
+                  </a>
+                  @if (m.activo) {
+                    <button
+                      type="button"
+                      class="btn btn--sm btn--danger"
+                      data-testid="btn-desactivar-miembro"
+                      [disabled]="procesandoId() === m.id"
+                      (click)="desactivar(m)"
+                    >
+                      Desactivar
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn--sm btn--success"
+                      data-testid="btn-activar-miembro"
+                      [disabled]="procesandoId() === m.id"
+                      (click)="activar(m)"
+                    >
+                      Activar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

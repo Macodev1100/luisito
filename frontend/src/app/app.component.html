@@ -1,0 +1,20 @@
+<div class="layout">
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__logo" aria-hidden="true">📚</span>
+      <div>
+        <p class="topbar__title">Biblioteca</p>
+        <p class="topbar__tagline">Sistema de gestión</p>
+      </div>
+    </div>
+    <nav class="topbar__nav" aria-label="Principal">
+      <a routerLink="/libros" routerLinkActive="nav-link--active" class="nav-link">Libros</a>
+      <a routerLink="/miembros" routerLinkActive="nav-link--active" class="nav-link">Miembros</a>
+      <a routerLink="/prestamos" routerLinkActive="nav-link--active" class="nav-link">Préstamos</a>
+    </nav>
+  </header>
+
+  <main class="layout__main">
+    <router-outlet />
+  </main>
+</div>

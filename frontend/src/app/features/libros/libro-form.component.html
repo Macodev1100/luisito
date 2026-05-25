@@ -1,0 +1,100 @@
+<section class="form-page">
+  <header class="form-header">
+    <a routerLink="/libros" class="back-link">← Volver al listado</a>
+    <h1 class="page-title">{{ tituloPagina }}</h1>
+    <p class="page-subtitle">
+      @if (modoEdicion()) {
+        Modifica los datos del ejemplar. La cantidad total no puede ser menor que los ejemplares prestados.
+      } @else {
+        Completa el formulario para añadir un título al catálogo.
+      }
+    </p>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="state-message">Cargando formulario…</p>
+  } @else {
+    <form class="libro-form" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div class="form-grid">
+        <div class="field field--full">
+          <label class="field__label" for="titulo">Título <span class="required">*</span></label>
+          <input
+            id="titulo"
+            type="text"
+            class="field__input"
+            formControlName="titulo"
+            placeholder="Ej. Cien años de soledad"
+            [class.field__input--invalid]="form.controls.titulo.invalid && form.controls.titulo.touched"
+          />
+          @if (mensajeError('titulo'); as msg) {
+            <span class="field__error" role="alert">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="autor">Autor <span class="required">*</span></label>
+          <input
+            id="autor"
+            type="text"
+            class="field__input"
+            formControlName="autor"
+            placeholder="Ej. Gabriel García Márquez"
+            [class.field__input--invalid]="form.controls.autor.invalid && form.controls.autor.touched"
+          />
+          @if (mensajeError('autor'); as msg) {
+            <span class="field__error" role="alert">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="isbn">ISBN</label>
+          <input
+            id="isbn"
+            type="text"
+            class="field__input"
+            formControlName="isbn"
+            placeholder="9780307474278 o 0307474275"
+            [class.field__input--invalid]="form.controls.isbn.invalid && form.controls.isbn.touched"
+          />
+          <span class="field__hint">Opcional. Debe ser único en el catálogo (10 o 13 dígitos).</span>
+          @if (mensajeError('isbn'); as msg) {
+            <span class="field__error" role="alert">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="cantidadTotal">
+            Cantidad total <span class="required">*</span>
+          </label>
+          <input
+            id="cantidadTotal"
+            type="number"
+            class="field__input"
+            formControlName="cantidadTotal"
+            min="0"
+            step="1"
+            [class.field__input--invalid]="
+              form.controls.cantidadTotal.invalid && form.controls.cantidadTotal.touched
+            "
+          />
+          @if (mensajeError('cantidadTotal'); as msg) {
+            <span class="field__error" role="alert">{{ msg }}</span>
+          }
+        </div>
+      </div>
+
+      <footer class="form-actions">
+        <button type="button" class="btn btn--ghost" (click)="cancelar()" [disabled]="guardando()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn--primary" [disabled]="guardando() || form.invalid">
+          {{ guardando() ? 'Guardando…' : (modoEdicion() ? 'Guardar cambios' : 'Registrar libro') }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

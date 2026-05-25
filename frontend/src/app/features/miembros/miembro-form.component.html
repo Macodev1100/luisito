@@ -1,0 +1,43 @@
+<section class="form-page">
+  <header class="form-header">
+    <a routerLink="/miembros" class="back-link">← Volver al listado</a>
+    <h1 class="page-title">{{ tituloPagina }}</h1>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="state-message">Cargando formulario…</p>
+  } @else {
+    <form class="crud-form" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div class="form-grid">
+        <div class="field field--full">
+          <label class="field__label" for="nombre">Nombre <span class="required">*</span></label>
+          <input id="nombre" type="text" class="field__input" formControlName="nombre" />
+          @if (mensajeError('nombre'); as msg) {
+            <span class="field__error">{{ msg }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field__label" for="email">Email <span class="required">*</span></label>
+          <input id="email" type="email" class="field__input" formControlName="email" />
+          @if (mensajeError('email'); as msg) {
+            <span class="field__error">{{ msg }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field__label" for="telefono">Teléfono</label>
+          <input id="telefono" type="text" class="field__input" formControlName="telefono" />
+        </div>
+      </div>
+      <footer class="form-actions">
+        <button type="button" class="btn btn--ghost" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn btn--primary" [disabled]="guardando() || form.invalid">
+          {{ guardando() ? 'Guardando…' : (modoEdicion() ? 'Guardar cambios' : 'Registrar miembro') }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

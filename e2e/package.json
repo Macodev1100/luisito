@@ -1,0 +1,21 @@
+{
+  "name": "biblioteca-e2e-selenium",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "mocha --require ts-node/register/transpile-only --timeout 90000 \"specs/**/*.spec.ts\"",
+    "test:headless": "cross-env HEADLESS=true npm test"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.27.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.2",
+    "@types/selenium-webdriver": "^4.1.28",
+    "cross-env": "^7.0.3",
+    "mocha": "^10.8.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  }
+}

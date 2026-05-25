@@ -1,0 +1,90 @@
+<section class="crud-page">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">Préstamos</h1>
+      <p class="page-subtitle">Registro de préstamos y devoluciones</p>
+    </div>
+    <a
+      routerLink="/prestamos/nuevo"
+      class="btn btn--primary"
+      data-testid="btn-registrar-prestamo"
+    >
+      Registrar préstamo
+    </a>
+  </header>
+
+  <div class="toolbar">
+    <select
+      id="filtro-estado"
+      class="filter-select"
+      [value]="filtroEstado()"
+      (change)="onFiltroEstado($event)"
+    >
+      <option value="">Todos los estados</option>
+      <option value="activo">Activos</option>
+      <option value="devuelto">Devueltos</option>
+      <option value="vencido">Vencidos</option>
+    </select>
+    <button type="button" class="btn btn--ghost" (click)="cargarDatos()" [disabled]="cargando()">
+      Actualizar
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="state-message">Cargando préstamos…</p>
+  } @else if (prestamosFiltrados().length === 0) {
+    <p class="state-message">No hay préstamos registrados.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table" data-testid="tabla-prestamos">
+        <thead>
+          <tr>
+            <th>Libro</th>
+            <th>Miembro</th>
+            <th>Préstamo</th>
+            <th>Vencimiento</th>
+            <th>Estado</th>
+            <th class="col-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of prestamosFiltrados(); track p.id) {
+            <tr
+              [attr.data-prestamo-libro]="nombreLibro(p.libroId)"
+              [attr.data-prestamo-miembro]="nombreMiembro(p.miembroId)"
+            >
+              <td class="cell-primary">{{ nombreLibro(p.libroId) }}</td>
+              <td>{{ nombreMiembro(p.miembroId) }}</td>
+              <td>{{ formatoFecha(p.fechaPrestamo) }}</td>
+              <td>{{ formatoFecha(p.fechaVencimiento) }}</td>
+              <td>
+                <span [class]="claseEstado(p.estado)" [attr.data-estado]="p.estado">
+                  {{ p.estado }}
+                </span>
+              </td>
+              <td class="col-actions">
+                @if (p.estado === 'activo') {
+                  <button
+                    type="button"
+                    class="btn btn--sm btn--success"
+                    data-testid="btn-devolver-prestamo"
+                    [disabled]="devolviendoId() === p.id"
+                    (click)="registrarDevolucion(p)"
+                  >
+                    {{ devolviendoId() === p.id ? 'Devolviendo…' : 'Devolver' }}
+                  </button>
+                } @else {
+                  <span class="text-muted">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
